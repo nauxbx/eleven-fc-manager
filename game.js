@@ -1794,6 +1794,231 @@ function finances(s){
  table('时间 交易 金额 余额',s.ledger.slice().reverse().map(t=>tr(['S'+t.season+' · R'+t.round,esc(t.reason),(t.delta>0?'+':'')+fmt(t.delta),fmt(t.balance)])))
 }
 
+// Distances in centimetres. The camera crosses the tunnel mouth at z = 0.
+function walkOut(restart){
+ const app=document.querySelector('#app');
+ window.scrollTo(0,0);
+ app.innerHTML=`<section id="walkout" aria-label="走向球场">
+ <div class="wo-lens" aria-hidden="true"><div class="wo-scene"></div></div>
+ <div class="wo-glare"></div><div class="wo-edge"></div><div class="wo-white"></div>
+ <button type="button" id="skipWalk">跳过 <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m4 4 5 5-5 5m6-10 5 5-5 5"/></svg></button>
+ </section>`;
+ const root=app.firstElementChild,scene=root.querySelector('.wo-scene'),lens=scene.parentNode;
+ const glare=root.querySelector('.wo-glare'),white=root.querySelector('.wo-white'),skip=root.querySelector('#skipWalk');
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let frame,done=false,art,seed=19072;
+ function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ function canvas(w,h){
+  const e=document.createElement('canvas');e.width=w;e.height=h;return e.getContext('2d');
+ }
+ function gradient(c,x,y,u,v,...colors){
+  const g=c.createLinearGradient(x,y,u,v);colors.forEach((k,i)=>g.addColorStop(i/(colors.length-1),k));return g
+ }
+ function box(c,color,x,y,w,h){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function polygon(c,col,...p){
+  c.beginPath();c.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fillStyle=col;c.fill()
+ }
+ function glow(c,x,y,r,col,scale=1){
+  c.save();c.translate(x,y);c.scale(1,scale);
+  const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,0)');
+  box(c,g,-r,-r,r*2,r*2);c.restore()
+ }
+ function plane(c,w,h,transform){
+  const el=c.canvas;el.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;width:'+w+'px;height:'+h+'px;transform:'+transform;
+  scene.appendChild(el)
+ }
+ function stadium(){
+  const c=canvas(2000,900);
+  box(c,gradient(c,0,0,0,490,'#5894bb','#aed6e7','#fff9de'),0,0,2000,900);
+  for(let i=0;i<38;i++)glow(c,rnd()*2000,rnd()*310,80+rnd()*200,'#ffffff5c',.19);
+  // Curved grandstand tiers, roof trussing, LED ribbons and individual seats.
+  const curve=x=>Math.pow((x-1000)/1000,2)*149;
+  for(let x=0;x<2000;x+=4){
+   const y=302-curve(x);
+   box(c,'#344e58',x,y,4,490-y);
+   box(c,'#172f39',x,y,4,29);
+   box(c,'#8da3a7',x,y-12,4,12);
+   box(c,'#e5eee7',x,y-11,4,4);
+   if(x%32===0)box(c,'#3a5058',x,y-21,3,29);
+   if(x%8===0)box(c,'#fffdd7',x,y+3,5,2);
+   for(let k=0;k<3;k++){
+    const a=y+33+(445-y)*k/3,h=(445-y)/3-11;
+    box(c,k===2?'#02aa91':'#22559b',x,a+h,4,9);
+    if(x%64<37)box(c,'#dcecea',x,a+h+3,4,3);
+    for(let j=0;j<h;j+=4){
+     const color=['#fef9dd','#6b8996','#253e50','#536879','#ff6652','#1d4762','#aec9d0','#fde4c4','#142431'][Math.floor(rnd()*9)];
+     box(c,x%142<7?'#b9c2af':color,x,a+j,3.4,3.1);
+    }
+   }
+  }
+  for(let x=0;x<2000;x+=32){
+   const y=302-curve(x);
+   polygon(c,'#385260',x,y-20,x+1,y-21,x+33,y-4,x+32,y-2);
+   if(x%128===0){box(c,'#445961',x,y-44,2,37);polygon(c,'#e9f4f2',x+1,y-44,x+29,y-41,x+23,y-29,x+1,y-31)}
+  }
+  box(c,'#dee8e1',0,474,2000,10);
+  for(const x of [165,665,1335,1835]){
+   const y=196-curve(x);
+   polygon(c,'#475d6d',x-5,y,x+5,y,x+13,318-curve(x),x-13,318-curve(x));
+   c.save();c.translate(x,y);c.rotate((x-1000)*.00014);
+   box(c,'#1c343c',-61,-25,122,50);
+   for(let a=-56;a<=56;a+=10)for(let b=-20;b<21;b+=10)box(c,'#fff',a,b,7,7);
+   glow(c,0,0,145,'#fffee0dd',.76);c.restore()
+  }
+  box(c,gradient(c,0,484,0,900,'#adcf59','#4f982c','#14674b'),0,484,2000,416);
+  for(let i=-10;i<=10;i+=2)polygon(c,'#1642202b',1000+i*64,484,1064+i*64,484,1270+i*270,900,1000+i*270,900);
+  box(c,'#fbffe1',0,586,2000,5);
+  polygon(c,'#ffffffdf',995,484,1005,484,1018,900,982,900);
+  c.strokeStyle='#ffffef';c.lineWidth=4;c.beginPath();c.ellipse(1000,520,186,18,0,0,7);c.stroke();
+  for(let i=0;i<9000;i++)box(c,i%2?'#ffffff20':'#06270720',rnd()*2000,484+rnd()*416,1+rnd()*4,1.5);
+  glow(c,1060,250,500,'#fff7cccd');glow(c,1060,250,120,'#fff');
+  return c
+ }
+ function emblem(c,x,y,size){
+  c.save();c.translate(x,y);c.scale(size,size);
+  const shield=new Path2D('M0 -60 L57 -41 L51 16 Q45 51 0 72 Q-45 51 -51 16 L-57 -41Z');
+  c.fillStyle='#0c292e';c.fill(shield);c.strokeStyle='#d6e9c3';c.lineWidth=4;c.stroke(shield);
+  c.scale(.88,.88);c.strokeStyle='#80a998';c.lineWidth=1.6;c.stroke(shield);
+  for(const u of [-27,4])polygon(c,'#cffe71',u,-17,u+20,-28,u+25,-28,u+17,35,u+1,35,u+7,-9,u-3,-4);
+  c.restore()
+ }
+ function side(left){
+  const c=canvas(2400,690);
+  box(c,gradient(c,0,0,0,690,'#06161c','#244953','#12414a','#102c33','#061119'),0,0,2400,690);
+  c.save();if(left){c.translate(2400,0);c.scale(-1,1)}
+  for(let j=0;j<6;j++){
+   const x=j*400;glow(c,x+200,105,320,'#62dac856',1.14);
+   box(c,gradient(c,x,0,x+400,0,'#000a','#04131f04','#04131f02','#04131f04','#0010198c'),x,0,400,690);
+   for(let i=0;i<13;i++)polygon(c,'#b1ebd215',x+i*9,630,x+3+i*9,630,x+282+i*9,110,x+279+i*9,110);
+   for(let i=0;i<3;i++){
+    const a=x+47+i*34;
+    polygon(c,'#cefd78',a+22,276,a+39,276,a+16,311,a+39,346,a+22,346,a-2,311);
+   }
+   box(c,'#92b8a84b',x+21,210,355,2);box(c,'#a8cfc454',x+21,416,355,2);
+   for(let i=0;i<46;i++)box(c,'#b3dfd16b',x+23+7.8*i,419,2,i%5?5:11);
+  }
+  box(c,'#0a151c',0,503,2400,151);box(c,'#628588',0,502,2400,4);
+  box(c,'#b7ed67',0,602,2400,10);box(c,'#4d7672',0,620,2400,3);
+  for(let x=0;x<2400;x+=400){
+   box(c,'#071720',x,0,25,690);box(c,'#39545b',x+24,0,3,690);
+   box(c,'#7ea5af',x+4,147,6,261);box(c,'#ccfff8',x+4,147,4,261);
+   for(let y=100;y<670;y+=70)box(c,'#567079',x+14,y,4,4);
+   box(c,'#1b2e30',x+52,474,13,49);
+  }
+  box(c,gradient(c,0,0,0,76,'#000b11','#123241','#08252a'),0,0,2400,76);
+  box(c,'#659a99',0,79,2400,4);
+  for(let x=0;x<2400;x+=400){
+   box(c,'#000e14',x+66,91,298,19);box(c,'#b7fff1',x+70,96,290,10);
+   glow(c,x+214,99,242,'#8fffe879',.25);
+  }
+  c.restore();
+  for(let j=0;j<6;j++)emblem(c,left?2400-255-j*400:255+j*400,307,1.22);
+  box(c,gradient(c,left?2400:0,0,left?1690:710,0,'#e0fffb9c','#c4eff514','#ffffff00'),0,0,2400,690);
+  plane(c,1200,345,'translate3d('+(left?'-190px,-185px,1200px) rotateY(90deg)':'190px,-185px,0) rotateY(-90deg)'));
+  // The handrails stand proud of the panels, so they move separately as the camera passes.
+  const rail=canvas(100,25);
+  box(rail,gradient(rail,0,0,0,25,'#25444b','#ddfff8','#61848c','#22383a','#04171b','#48696a'),0,0,100,25);
+  plane(rail,1200,8,'translate3d('+(left?'-173px,54px,1200px) rotateY(90deg)':'173px,54px,0) rotateY(-90deg)'))
+ }
+ function passage(){
+  const ground=canvas(760,2400);
+  box(ground,gradient(ground,0,0,0,2400,'#b2d962','#316847','#143b32','#0b342d','#102a26'),0,0,760,2400);
+  for(let y=0;y<2400;y+=400){
+   glow(ground,380,y+200,460,'#8ecb9755',.54);
+   for(const x of [100,660])glow(ground,x,y+200,92,'#e4ffdd64',1.9);
+  }
+  for(const x of [32,714])box(ground,'#bad2b8',x,0,14,2400);
+  for(let i=0;i<115000;i++)box(ground,i%2?'#f6ffe332':'#02160762',rnd()*760,rnd()*2400,1+rnd()*2,1+rnd()*6);
+  box(ground,gradient(ground,0,0,760,0,'#000b','#04180505','#04180500','#04180505','#000b'),0,0,760,2400);
+  polygon(ground,'#fbffc532',0,0,760,0,561,850,265,1200);
+  plane(ground,380,1200,'translate3d(-190px,160px,0) rotateX(90deg)');
+  const top=canvas(760,2400);
+  box(top,'#091921',0,0,760,2400);
+  for(let x=0;x<760;x+=28)box(top,'#193039',x,0,12,2400);
+  for(const x of [34,175,556,699])box(top,gradient(top,x,0,x+26,0,'#000','#48606b','#142c35','#05121a'),x,0,26,2400);
+  for(let y=0;y<2400;y+=400){
+   box(top,'#030c11',0,y,760,33);box(top,'#3a535e',0,y+31,760,7);
+   for(const x of [98,662]){
+    box(top,'#010b10',x-30,y+69,60,283);
+    box(top,'#90a8ac',x-22,y+78,44,265);
+    box(top,'#e8ffff',x-18,y+82,36,257);
+    box(top,'#a9d7e4',x,y+82,2,257);glow(top,x,y+210,140,'#d5ffff7a',2.1)
+   }
+   box(top,'#182e36',237,y+96,286,226);
+   for(let a=0;a<18;a++)box(top,'#07171f',245,y+101+a*12,270,8);
+  }
+  plane(top,380,1200,'translate3d(-190px,-185px,0) rotateX(90deg)');
+  side(true);side(false)
+ }
+ function finish(){
+  if(done||!root.isConnected)return;
+  done=true;cancelAnimationFrame(frame);
+  root.className='wo-arrive';root.setAttribute('aria-label','球队命名');
+  root.innerHTML=`<div class="wo-field" aria-hidden="true"></div>
+   <form id="clubSetup" novalidate>
+   <div class="wo-medal" aria-hidden="true">
+    <svg viewBox="0 0 100 118" width="100%" height="100%">
+     <path fill="#10705a" d="m50 0 2.7 6.1 6.8.8-5 4.6 1.4 6.7-5.9-3.4-5.9 3.4 1.4-6.7-5-4.6 6.8-.8zM25 8l2 4.7 5 .6-3.7 3.4 1.1 5-4.4-2.6-4.4 2.6 1.1-5-3.7-3.4 5-.6zm50 0 2 4.7 5 .6-3.7 3.4 1.1 5-4.4-2.6-4.4 2.6 1.1-5-3.7-3.4 5-.6z"/>
+     <path fill="#0c3734" d="M50 23 94 37 90 76Q87 99 50 116 13 99 10 76L6 37Z"/>
+     <path fill="#116453" d="M50 28 89 41 85 75Q82 96 50 110Z"/>
+     <path fill="none" stroke="#a3d9b7" stroke-width="1.5" d="M50 29 88 41 84 75Q80 95 50 109 20 95 16 75L12 41Z"/>
+     <path fill="#ccff60" d="M30 52 44 45H49L43 88H31L35 60 28 63ZM54 52 68 45H73L67 88H55L59 60 52 63Z"/>
+    </svg></div>
+    <div class="wo-word">十一人计划</div>
+    <h1><label for="clubName">请为你的球队命名</label></h1>
+    <div class="wo-entry"><input id="clubName" aria-describedby="nameErr" maxlength="14" autocomplete="off" placeholder="输入球队名称" enterkeyhint="go"><span id="nameLen">0 / 14</span></div>
+    <div id="nameErr" role="alert"></div>
+    <button id="startClub" type="submit">开启游戏<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    ${restart?'<button type="button" class="wo-secondary" id="goBack">返回原存档</button>':'<button type="button" class="wo-secondary" data-act="import">导入已有存档</button>'}
+   </form>`;
+  if(art){art.canvas.removeAttribute('style');root.querySelector('.wo-field').appendChild(art.canvas)}
+  const form=root.querySelector('form'),input=form.querySelector('input'),err=form.querySelector('#nameErr');
+  if(restart)form.querySelector('#goBack').onclick=()=>{if(!busy)render()};
+  input.oninput=()=>{
+   err.textContent='';input.removeAttribute('aria-invalid');
+   form.querySelector('#nameLen').textContent=input.value.length+' / 14'
+  };
+  form.onsubmit=e=>{
+   e.preventDefault();
+   const name=input.value.trim();
+   if(!name||name.length>14||/[<>"&]/.test(name)){
+    input.setAttribute('aria-invalid','true');err.textContent=!name?'请先输入球队名称':'请输入 14 个字符以内的队名，不含 < > " &';input.focus();return;
+   }
+   input.blur();action('found',name,form.querySelector('#startClub'))
+  };
+  if(matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+ }
+ skip.onclick=finish;
+ try{
+  art=stadium();
+  if(reduce)return finish();
+  const stadiumScale=Math.max(1,Math.min(2,root.clientHeight/root.clientWidth*.7));
+  plane(art,3600*stadiumScale,1620*stadiumScale,'translate3d('+(-1800*stadiumScale)+'px,'+(-810*stadiumScale)+'px,-850px)');
+  passage();
+  let start;
+  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  function walk(now){
+   if(done||!root.isConnected)return;
+   if(start===undefined)start=now;
+   const t=(now-start)/1000;
+   if(t>=5.35){finish();return}
+   const w=root.clientWidth,h=root.clientHeight;
+   const f=Math.max(Math.min(w*.68,h*1.02),Math.min(h*.71,w*.98));
+   const step=t*Math.PI*1.76;
+   const z=953-172*t-28*t*t/5;
+   lens.style.perspective=f+'px';
+   scene.style.transform='translate3d('+(2.8*Math.sin(step))+'px,'+(2.5*Math.cos(2*step)+.55*Math.sin(step))+'px,'+(f-z)+'px)';
+   const light=smooth((t-2.85)/2.04);
+   glare.style.opacity=.4+light*.6;
+   glare.style.transform='scale('+(.39+light*1.34)+')';
+   white.style.opacity=smooth((t-3.82)/1.21);
+   skip.style.opacity=1-smooth((t-3.8)/.83);
+   frame=requestAnimationFrame(walk)
+  }
+  frame=requestAnimationFrame(walk)
+ }catch(e){finish()}
+}
+
 let game=null,busy=false,unsaved=false,connected=false,backup=null,notice;
 const fileInput=document.getElementById('file');
 function toast(message){
@@ -1819,7 +2044,7 @@ async function initial(){
  unsaved=true;
  }
  if(game&&Scout.migrate(game)){const prior=game;game.op++;game=await commit(game,prior)}
- if(!game){const s=fresh();s.run=saveID();game=await commit(s,null)}
+ if(!game||game.phase==='mark'&&game.op===1&&game.name==='星港竞技'&&!game.marks.length&&!game.namedClub)return walkOut(false);
  render();
 }
 const exportState=async s=>({...s,audit:(connected?await Vault.all(s):s.audit).map(Scout.auditNames)});
@@ -1850,6 +2075,7 @@ async function menu(a,x){
  modal.close();toast('已生成存档文件');break}
  case 'import':fileInput.value='';fileInput.click();break;
  case 'new':ask('重新开局','将建立一支新球队并切换当前存档。要保留本局，请先导出备份。','reset','确认新开局','','danger');break;
+ case 'reset':modal.close();walkOut(true);break;
  case 'rename':show('修改球队名称',`<input id="name" aria-label="球队名称" value="${esc(s.name)}" maxlength="14" autocomplete="off">${btn('change','确定','primary')}`);document.querySelector('#name').select();break;
  case 'lock':if(s.marks.length===3)return false;
  ask('锁定传奇位置','已选 '+s.marks.length+' 个传奇位置。开始选人后，剩余名额不能补选。','locked','确认开始');break;
@@ -1911,8 +2137,9 @@ async function action(a,x,button){
  if(latest?.key!==game?.key){game=latest;Scout.migrate(game);render();throw Error('其他窗口已更新进度。已载入最新存档，本次操作未执行。')}
  }
  let draft;
- if(a==='reset'||a==='restore'){
- draft=a==='reset'?fresh():structuredClone(backup);draft.run=saveID();draft.key='';backup=null;
+ if(a==='found'||a==='restore'){
+ draft=a==='found'?fresh():structuredClone(backup);draft.run=saveID();draft.key='';backup=null;
+ if(a==='found'){draft.name=x;draft.namedClub=true}
  }else{
  draft=structuredClone(game);draft.op++;update(draft,a,x)
  }

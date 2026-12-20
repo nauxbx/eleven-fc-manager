@@ -212,6 +212,42 @@ table .link{font-size:14px}.kv{font-size:14px;display:flex;justify-content:space
 .medcase strong{font-size:13px;color:#963c28}
 @media(max-width:620px){.medstrip{padding:10px 12px;gap:8px}.medchip{width:100%;justify-content:space-between}.medstrip>div{flex-basis:100%}}
 
+#walkout{height:100vh;height:100dvh;position:relative;isolation:isolate;overflow:hidden;background:#eefbf6;color:#102f2a;font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif}
+.wo-lens,.wo-glare,.wo-edge,.wo-white{position:absolute;inset:0;pointer-events:none}
+.wo-lens{perspective-origin:center;perspective:750px;background:#a1c7cd;overflow:hidden}
+.wo-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+.wo-glare{background:radial-gradient(ellipse at 52% 42%,#fffff2 0%,#fffadbba 7%,#fffddd6b 19%,#fffbf424 38%,transparent 64%);mix-blend-mode:screen}
+.wo-edge{background:radial-gradient(ellipse at 50% 44%,transparent 24%,#00131b11 52%,#010f16ae 99%)}
+.wo-white{background:#fff;opacity:0}
+#skipWalk{position:absolute;top:max(22px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:500;font-size:14px;line-height:1;padding:11px 15px 11px 19px;border-radius:32px;border:1px solid #ffffff50;background:#071a2285;backdrop-filter:blur(8px)}
+#skipWalk:hover{background:#0f292cf2}
+#walkout.wo-arrive{display:flex;overflow:auto;background:white;min-height:100vh;min-height:100dvh;height:auto;padding:28px 20px}
+.wo-field{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;animation:woReveal 1.08s ease-out both;background:linear-gradient(#deefed,#f9ffef)}
+.wo-field canvas{position:absolute;left:50%;transform:translateX(-50%);bottom:-19%;width:100%;height:84%;filter:saturate(.76);min-width:880px}
+.wo-field:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#e1f2f2b0 0%,#f8fcfb 29%,#f9fcfbf2 49%,#f5fcfa9c 67%,#f9fff91a 85%,#0b563d33 100%),radial-gradient(ellipse at 50% 46%,#fff 6%,#fff8 37%,transparent 73%)}
+#clubSetup{margin:auto;display:flex;align-items:center;flex-direction:column;width:min(396px,100%);text-align:center;animation:woRise .76s cubic-bezier(.2,.65,.26,1) both;padding-bottom:6vh}
+.wo-medal{width:85px;height:101px;filter:drop-shadow(0 7px 8px #1d604024)}
+.wo-word{margin:13px 0 0;color:#15604c;letter-spacing:.28em;text-indent:.28em;font-size:15px;font-weight:750}
+#clubSetup h1{font-size:clamp(26px,6.95vw,37px);line-height:1.25;font-weight:800;margin:clamp(28px,4.4vh,55px) 0 27px;letter-spacing:.005em}
+.wo-entry{position:relative;width:100%}
+#clubName{height:60px;background:#fffffff2;box-shadow:0 3px 14px #2442330d;border:1px solid #adc7bd;border-radius:14px;padding:0 74px 0 20px;font-size:18px;appearance:none;outline:none}
+#clubName::placeholder{color:#748981}
+#clubName:focus{border-color:#14735c;box-shadow:0 0 0 4px #0e715813}
+#clubName[aria-invalid]{border-color:#a42a25}
+#nameLen{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#57766a;font-size:13px;pointer-events:none}
+#nameErr{font-size:13px;color:#9b261d;line-height:1.5;text-align:left;align-self:flex-start}
+#nameErr:not(:empty){margin-top:6px}
+#startClub{display:flex;gap:14px;justify-content:center;align-items:center;width:100%;height:60px;border-radius:14px;color:#eefffa;background:#0b483d;font-size:18px;font-weight:650;box-shadow:0 6px 14px #08372e21;margin-top:15px;letter-spacing:.06em}
+#startClub svg{color:var(--lime)}
+#startClub:hover{background:#0c6650}
+.wo-secondary{font-size:14px;font-weight:600;margin-top:13px;padding:10px 18px;color:#275748;text-shadow:0 1px 5px #fff}
+.wo-secondary:hover{text-decoration:underline}
+@keyframes woReveal{from{opacity:0}to{opacity:1}}
+@keyframes woRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:550px){#clubSetup{padding-bottom:7vh}.wo-medal{width:70px;height:83px}.wo-word{font-size:14px}#clubName,#startClub{height:56px}.wo-field canvas{height:68%;bottom:-12%}#skipWalk{top:max(16px,env(safe-area-inset-top));right:16px}}
+@media(max-height:600px){#walkout.wo-arrive{padding:16px 20px}#clubSetup{padding-bottom:0}.wo-medal{width:50px;height:59px}#clubSetup h1{margin:13px 0 18px;font-size:25px}.wo-word{display:none}#clubName,#startClub{height:49px}.wo-secondary{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){#clubSetup,.wo-field{animation:none}}
+
 
 select {appearance:none;padding-right:35px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='16' viewBox='0 0 18 16'%3E%3Cpath d='M4 6l5 5 5-5' stroke='%23152d2a' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 12px center}
 button {touch-action:manipulation}

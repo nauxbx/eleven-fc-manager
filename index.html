@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="随机抽取 11 名首发，挑选传奇球员，经营球队，挑战联赛和欧战。手机和电脑都能玩。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>十一人计划 · 足球经理</title>
+<meta name="theme-color" content="#102d2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102d2b'/%3E%3Cpath d='M6 6L17 6L12 14L21 14L10 27L13 18L5 18L11 10L6 10Z' fill='%23ceff50'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<linearGradient id="kitShadow" x1="0" y1=".2" x2=".92" y2=".4">
+<stop stop-color="#041a26" stop-opacity=".15"/><stop offset=".22" stop-color="#fff" stop-opacity=".05"/><stop offset=".42" stop-color="#fff" stop-opacity=".4"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#152731" stop-opacity=".16"/><stop offset="1" stop-color="#102026" stop-opacity=".04"/>
+</linearGradient>
+<symbol id="kit" viewBox="0 0 88 78">
+<path d="M31 4Q44 10 57 4L73 10L85 30L70 39L64 30L65 72Q44 76 23 72L24 30L18 39L3 30L15 10Z" fill="currentColor" stroke="#0d2f29" stroke-opacity=".24"/>
+<path d="M31 4Q44 10 57 4L73 10L85 30L70 39L64 30L65 72Q44 76 23 72L24 30L18 39L3 30L15 10Z" fill="url(#kitShadow)"/>
+<path d="M31 4Q44 9 57 4Q54 15 44 16Q34 15 31 4M4.4 27L20 36L18 39L3 30M84 27L68 36L70 39L85 30" fill="#17413c"/>
+<path d="M34 5Q44 9 54 5Q51 11 44 12Q37 11 34 5" fill="#102323"/>
+<path d="M15 10Q24 14 24 30M73 10Q64 14 64 30M25 69Q44 72 63 69" fill="none" stroke="#0c3b32" stroke-opacity=".16"/>
+<path d="M23 72L24 29L28 40L28 72M65 72L64 29L60 40L60 72" fill="#122f29" opacity=".09"/>
+<path d="M16 12L31 6M72 12L57 6" stroke="#18433f" opacity=".8" stroke-width="2.5"/>
+<path d="M52 22H59L58 27L55 29L52 27Z" fill="#17413c"/>
+</symbol>
+<linearGradient id="gold" x1=".2" y1="0" x2=".72" y2="1"><stop stop-color="#fff7b8"/><stop offset=".27" stop-color="#f4ba4d"/><stop offset=".57" stop-color="#fff1a4"/><stop offset=".78" stop-color="#ebac42"/><stop offset="1" stop-color="#ae681b"/></linearGradient>
+<linearGradient id="foil" x1=".9" y1=".9" x2=".1" y2=".08"><stop stop-color="#1c3430"/><stop offset=".42" stop-color="#0f211e"/><stop offset=".8" stop-color="#344744"/><stop offset="1" stop-color="#132926"/></linearGradient>
+<path id="star" d="M0 -25L7 -8L26 -7L12 5L16 24L0 14L-16 24L-12 5L-26 -7L-7 -8Z"/>
+<g id="goldCard">
+<path d="M-44 -49L-38 -58L-10 -62L0 -68L10 -62L38 -58L44 -49V39Q41 50 22 53L0 65L-22 53Q-41 50 -44 39Z" fill="url(#gold)" stroke="#ffec9e" stroke-width="1.2"/>
+<path d="M-40 -47L-35 -54L-9 -58L0 -63L9 -58L35 -54L40 -47V38Q37 45 20 49L0 60L-20 49Q-37 45 -40 38Z" fill="url(#foil)" stroke="#743e17"/>
+<path d="M-38 -38L33 -53L-38 -9ZM38 -14L-38 29L38 4ZM-29 43L35 24L0 57Z" fill="#fada82" opacity=".10"/>
+<path d="M-36 -25V-45L-30 -51L-6 -55M36 23V38L26 44L6 50M-36 -18V36L-9 50M36 16V-45L7 -55" stroke="#f2c968" stroke-width=".8" opacity=".7" fill="none"/>
+<use href="#star" fill="url(#gold)" stroke="#ffe58c" y="-5"/>
+<path d="M0 -30V-4L-7 -13M0 -4L26 -12L12 0M0 -4L16 19L0 9M0 -4L-16 19L-12 0M0 -4L-26 -12L-7 -13" opacity=".45" fill="#ad6418"/>
+<g transform="translate(0 34) scale(.18)" fill="#ffda79"><use href="#star" x="-63"/><use href="#star" y="6"/><use href="#star" x="63"/></g>
+<path d="M-11 -37L-15 -46L-6 -42L0 -50L6 -42L15 -46L11 -37Z" fill="url(#gold)"/>
+</g>
+<path id="glint" d="M0 -18L2 -2L15 0L2 2L0 18L-2 2L-15 0L-2 -2Z" fill="#fff7cf"/>
+<symbol id="cards" viewBox="0 0 250 180">
+<g transform="translate(80 92) rotate(-22) scale(.86)" opacity=".85"><use href="#goldCard"/></g>
+<g transform="translate(172 94) rotate(25) scale(.86)" opacity=".9"><use href="#goldCard"/></g>
+<g transform="translate(125 88) rotate(5) scale(1.07)"><use href="#goldCard"/></g>
+<use href="#glint" x="80" y="36"/><use href="#glint" x="164" y="136"/><use href="#glint" transform="translate(206 33) scale(.64)"/><use href="#glint" transform="translate(33 117) scale(.48)"/>
+</symbol>
+<filter id="grass"><feTurbulence baseFrequency=".69" numOctaves="3" stitchTiles="stitch" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/></filter>
+<pattern id="net" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4" stroke="white" fill="none" opacity=".6"/></pattern>
+</defs></svg>
+<div id="app"><div class="loader"><div style="text-align:center">正在载入球场…<br><small>若长时间未进入，请用手机系统浏览器打开</small></div></div></div>
+<dialog id="modal" aria-labelledby="mt"></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden accept=".json,application/json">
+<script src="game.js"></script></body></html>
